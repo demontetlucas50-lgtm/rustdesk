@@ -153,6 +153,11 @@ fn start_auto_update_check() -> Sender<UpdateMsg> {
 }
 
 fn start_auto_update_check_(rx_msg: Receiver<UpdateMsg>) {
+    // PATCH(custom-build): auto-update disabled by user request; never run scheduled checks.
+    while let Ok(msg) = rx_msg.recv() {
+        if matches!(msg, UpdateMsg::Exit) { break; }
+    }
+    return;
     std::thread::sleep(INITIAL_CHECK_DELAY);
     if let Err(e) = check_update(false) {
         log::error!("Error checking for updates: {}", e);
@@ -472,6 +477,8 @@ fn wait_for_failed_update_retry() {
 /// Called from `start_os_service()` which runs as root via LaunchDaemon.
 #[cfg(target_os = "macos")]
 pub fn start_auto_update_macos() {
+    // PATCH(custom-build): auto-update disabled by user request; scheduler never starts.
+    return;
     let spawn_result = std::thread::Builder::new()
         .name("rustdesk-auto-update".to_owned())
         .spawn(|| {
