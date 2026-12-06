@@ -1546,6 +1546,8 @@ impl<T: InvokeUiSession> Remote<T> {
         real_fps_map: HashMap<usize, i32>,
         peer: &mut Stream,
     ) {
+        // PATCH(custom-build): auto-FPS disabled by user request; never auto-adjust fps.
+        return;
         self.video_threads.iter_mut().for_each(|(k, v)| {
             let real_fps = real_fps_map.get(k).cloned().unwrap_or_default();
             if real_fps == 0 {
